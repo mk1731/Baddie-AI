@@ -70,7 +70,14 @@ const handleUserMessage = async (text) => {
     { role: "user", content: text },
   ];
 
-  conversationRef.current = updatedConversation;
+  conversationRef.current = updatedConversation; localStorage.setItem(
+  "baddie_conversation",
+  JSON.stringify(updatedConversation)
+);
+localStorage.setItem(
+  "baddie_conversation",
+  JSON.stringify(conversationRef.current)
+);
 
   setNotice("BADDIE is thinking...");
 
@@ -103,7 +110,13 @@ const handleUserMessage = async (text) => {
   }
 };
   const [mode, setMode] = useState("idle");
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem("baddie_messages")) || [];
+  } catch {
+    return [];
+  }
+});
   const [interimText, setInterimText] = useState("");
   const [notice, setNotice] = useState("Ready when you are");
   const [activePanel, setActivePanel] = useState(null);
@@ -238,6 +251,12 @@ text = text.replace(
       recognitionRef.current?.abort();
     };
   }, []);
+  useEffect(() => {
+  localStorage.setItem(
+    "baddie_messages",
+    JSON.stringify(messages)
+  );
+}, [messages]);
 
   return (
     <main className="app-shell">
